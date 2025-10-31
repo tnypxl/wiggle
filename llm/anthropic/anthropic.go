@@ -1,3 +1,5 @@
+// Package anthropic provides an implementation of the llm.LLM interface for Anthropic's Claude models.
+// It supports Claude 3 and Claude 4 model families including Opus, Sonnet, and Haiku variants.
 package anthropic
 
 import (
@@ -67,7 +69,6 @@ func (ant *Anthropic) GenEmbed(_ context.Context, _ string) ([]float32, error) {
 
 func (ant *Anthropic) AvailableModels() ([]llm.Model, error) {
 	// Anthropic does not appear to have an API to get a list of models
-	// Hardcoded as of Oct 31, 2025
 	models := []llm.Model{
 		// Claude 4 Models (2025) - Latest
 		{Name: ModelSonnet45},
