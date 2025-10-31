@@ -15,7 +15,7 @@ func TestChat(t *testing.T) {
 	baseURL := os.Getenv("ANTHROPIC_API_URL")
 	apiKey := os.Getenv("ANTHROPIC_API_KEY")
 	maxTokens := 1024
-	ant := New(baseURL, ModelSonnet35, apiKey, maxTokens)
+	ant := New(baseURL, ModelSonnet45, apiKey, maxTokens, nil)
 
 	ctx := context.TODO()
 	msgs := llm.MessageList{

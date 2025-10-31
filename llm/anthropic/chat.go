@@ -25,6 +25,29 @@ func (ant *Anthropic) Chat(ctx context.Context, msgs llm.MessageList) (llm.Messa
 		Model:     ant.model,
 		MaxTokens: ant.maxTokens,
 	}
+
+	// Apply options if provided
+	if ant.options != nil {
+		if ant.options.Temperature != nil {
+			oreq.Temperature = *ant.options.Temperature
+		}
+		if ant.options.MaxTokens != nil {
+			oreq.MaxTokens = *ant.options.MaxTokens
+		}
+		if ant.options.TopP != nil {
+			oreq.TopP = *ant.options.TopP
+		}
+		if ant.options.TopK != nil {
+			oreq.TopK = *ant.options.TopK
+		}
+		if len(ant.options.StopSequences) > 0 {
+			oreq.StopSequences = ant.options.StopSequences
+		}
+		if ant.options.System != "" {
+			oreq.System = ant.options.System
+		}
+	}
+
 	js, err := json.Marshal(&oreq)
 	if err != nil {
 		return llm.Message{}, err
@@ -45,7 +68,7 @@ func (ant *Anthropic) Chat(ctx context.Context, msgs llm.MessageList) (llm.Messa
 }
 
 func (ant *Anthropic) send(ctx context.Context, baseURL string, reader io.Reader) (*chatResponse, error) {
-	const chatEndpoint = "/v1//messages"
+	const chatEndpoint = "/v1/messages"
 
 	ep, err := url.JoinPath(baseURL, chatEndpoint)
 	if err != nil {
@@ -91,8 +114,10 @@ type chatRequest struct {
 	MetaData      MetaData      `json:"metadata,omitempty"`       // Set a user id
 	StopSequences []string      `json:"stop_sequences,omitempty"` // Set of text strings that will trigger a stop
 	Stream        bool          `json:"stream,omitempty"`         // Whether to incrementally stream the response using server-sent events.
-	System        string        `json:"system"`                   // System prompt
+	System        string        `json:"system,omitempty"`         // System prompt
 	Temperature   float32       `json:"temperature,omitempty"`    // Amount of randomness injected into the response. 0.0 - 1.0
+	TopP          float32       `json:"top_p,omitempty"`          // Nucleus sampling threshold
+	TopK          int           `json:"top_k,omitempty"`          // Only sample from top K options
 }
 
 type MetaData struct {

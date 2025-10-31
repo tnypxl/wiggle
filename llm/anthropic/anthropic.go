@@ -9,6 +9,16 @@ import (
 )
 
 const (
+	// Claude 4 Models (2025)
+	ModelSonnet45 = "claude-sonnet-4-5-20250929" // Best for complex agents and coding
+	ModelHaiku45  = "claude-haiku-4-5-20251001"  // Fastest and most intelligent Haiku
+	ModelOpus41   = "claude-opus-4-1-20250805"   // Latest Opus 4.1
+	ModelOpus4    = "claude-opus-4-20250514"     // Opus 4
+	ModelSonnet4  = "claude-sonnet-4-20250514"   // Sonnet 4
+	ModelSonnet37 = "claude-3-7-sonnet-20250219" // Claude 3.7 Sonnet
+	ModelHaiku35  = "claude-3-5-haiku-20241022"  // Claude 3.5 Haiku
+
+	// Claude 3 Models (2024) - Legacy
 	ModelSonnet35 = "claude-3-5-sonnet-20240620"
 	ModelSonnet3  = "claude-3-sonnet-20240229"
 	ModelOpus3    = "claude-3-opus-20240229"
@@ -24,15 +34,17 @@ type Anthropic struct {
 	httpClient *http.Client
 	apiKey     string
 	maxTokens  int
+	options    *Options
 }
 
-func New(baseURL, model, apiKey string, maxTokens int) *Anthropic {
+func New(baseURL, model, apiKey string, maxTokens int, options *Options) *Anthropic {
 	ant := Anthropic{
 		baseURL:    baseURL,
 		model:      model,
 		httpClient: http.DefaultClient,
 		apiKey:     apiKey,
 		maxTokens:  maxTokens,
+		options:    options,
 	}
 	if maxTokens < 10 {
 		ant.maxTokens = 1024
@@ -54,16 +66,23 @@ func (ant *Anthropic) GenEmbed(_ context.Context, _ string) ([]float32, error) {
 }
 
 func (ant *Anthropic) AvailableModels() ([]llm.Model, error) {
-	// Strangly Anthropic does not appear to have an API to get a list of models
-	// I'm hardcoding this as of Oct 4, 2024
-	models := []llm.Model{}
-	mod := llm.Model{Name: ModelSonnet35}
-	models = append(models, mod)
-	mod = llm.Model{Name: ModelSonnet3}
-	models = append(models, mod)
-	mod = llm.Model{Name: ModelOpus3}
-	models = append(models, mod)
-	mod = llm.Model{Name: ModelHaiku3}
-	models = append(models, mod)
+	// Anthropic does not appear to have an API to get a list of models
+	// Hardcoded as of Oct 31, 2025
+	models := []llm.Model{
+		// Claude 4 Models (2025) - Latest
+		{Name: ModelSonnet45},
+		{Name: ModelHaiku45},
+		{Name: ModelOpus41},
+		{Name: ModelOpus4},
+		{Name: ModelSonnet4},
+		{Name: ModelSonnet37},
+		{Name: ModelHaiku35},
+
+		// Claude 3 Models (2024) - Legacy but still available
+		{Name: ModelSonnet35},
+		{Name: ModelSonnet3},
+		{Name: ModelOpus3},
+		{Name: ModelHaiku3},
+	}
 	return models, nil
 }
